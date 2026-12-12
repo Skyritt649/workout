@@ -1,0 +1,39 @@
+[
+  {
+    "day_type": "push",
+    "slots": [
+      {"role": "Main press", "exercise_ids": ["bench_press"], "tier": "main", "sets": {"short": 3, "normal": 3, "long": 4}, "rep_range": [6, 10]},
+      {"role": "Vertical press", "exercise_ids": ["seated_ohp"], "tier": "secondary", "sets": {"short": 2, "normal": 3, "long": 3}, "rep_range": [6, 10]},
+      {"role": "Incline press", "exercise_ids": ["incline_bench"], "tier": "secondary", "sets": {"short": 0, "normal": 3, "long": 3}, "rep_range": [6, 10]},
+      {"role": "Lateral delts", "exercise_ids": ["cable_lateral_raise"], "tier": "accessory", "sets": {"short": 2, "normal": 3, "long": 3}, "rep_range": [10, 15]},
+      {"role": "Chest isolation", "exercise_ids": ["cable_chest_fly"], "tier": "accessory", "sets": {"short": 0, "normal": 2, "long": 3}, "rep_range": [10, 15]},
+      {"role": "Triceps", "exercise_ids": ["tricep_pushdown"], "tier": "accessory", "sets": {"short": 0, "normal": 2, "long": 3}, "rep_range": [10, 15]},
+      {"role": "Triceps (overhead)", "exercise_ids": ["overhead_tricep_ext"], "tier": "accessory", "sets": {"short": 0, "normal": 0, "long": 3}, "rep_range": [10, 15]},
+      {"role": "Finisher", "exercise_ids": ["push_up"], "tier": "accessory", "sets": {"short": 0, "normal": 0, "long": 2}, "rep_range": [15, 25]}
+    ]
+  },
+  {
+    "day_type": "pull",
+    "slots": [
+      {"role": "Horizontal pull", "exercise_ids": ["barbell_row"], "tier": "main", "sets": {"short": 3, "normal": 3, "long": 4}, "rep_range": [6, 10]},
+      {"role": "Vertical pull", "exercise_ids": ["pull_up"], "tier": "main", "sets": {"short": 3, "normal": 3, "long": 4}, "rep_range": [6, 12]},
+      {"role": "Hinge", "exercise_ids": ["rdl"], "tier": "secondary", "sets": {"short": 2, "normal": 3, "long": 3}, "rep_range": [6, 10]},
+      {"role": "Biceps", "exercise_ids": ["db_curl"], "tier": "accessory", "sets": {"short": 2, "normal": 3, "long": 3}, "rep_range": [8, 12]},
+      {"role": "Cable row", "exercise_ids": ["single_arm_cable_row"], "tier": "accessory", "sets": {"short": 0, "normal": 2, "long": 3}, "rep_range": [10, 15]},
+      {"role": "Rear delts", "exercise_ids": ["face_pull"], "tier": "accessory", "sets": {"short": 0, "normal": 2, "long": 3}, "rep_range": [12, 20]},
+      {"role": "Grip / traps", "exercise_ids": ["db_shrug"], "tier": "accessory", "sets": {"short": 0, "normal": 2, "long": 3}, "rep_range": [10, 15]},
+      {"role": "Lat isolation", "exercise_ids": ["straight_arm_pulldown"], "tier": "accessory", "sets": {"short": 0, "normal": 0, "long": 3}, "rep_range": [10, 15]}
+    ]
+  },
+  {
+    "day_type": "legs",
+    "slots": [
+      {"role": "Squat", "exercise_ids": ["back_squat"], "tier": "main", "sets": {"short": 3, "normal": 3, "long": 4}, "rep_range": [5, 8]},
+      {"role": "Single leg", "exercise_ids": ["bulgarian_split_squat"], "tier": "secondary", "sets": {"short": 2, "normal": 3, "long": 3}, "rep_range": [8, 12]},
+      {"role": "Glutes", "exercise_ids": ["hip_thrust"], "tier": "secondary", "sets": {"short": 0, "normal": 3, "long": 3}, "rep_range": [8, 12]},
+      {"role": "Calves", "exercise_ids": ["calf_raise"], "tier": "accessory", "sets": {"short": 2, "normal": 3, "long": 4}, "rep_range": [10, 20]},
+      {"role": "Hamstrings", "exercise_ids": ["standing_cable_leg_curl"], "tier": "accessory", "sets": {"short": 0, "normal": 2, "long": 3}, "rep_range": [10, 15]},
+      {"role": "Glute isolation", "exercise_ids": ["cable_glute_kickback"], "tier": "accessory", "sets": {"short": 0, "normal": 0, "long": 2}, "rep_range": [10, 15]}
+    ]
+  }
+]

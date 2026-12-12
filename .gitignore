@@ -1,0 +1,12 @@
+# Personal / local-only (kept out of the public repo)
+CLAUDE.md
+lift-baseline.md
+design.md
+exports/
+.claude/
+*.bak
+
+# Build artifacts
+node_modules/
+dist/
+__pycache__/

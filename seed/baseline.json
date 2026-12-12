@@ -1,0 +1,227 @@
+[
+  {
+    "id": "baseline_barbell_row",
+    "exercise_id": "barbell_row",
+    "gym_id": null,
+    "e1rm": 198.0,
+    "unit": "lb",
+    "as_of": "2026-12-07T12:00:00.000Z",
+    "source": "baseline"
+  },
+  {
+    "id": "baseline_pull_up",
+    "exercise_id": "pull_up",
+    "gym_id": null,
+    "e1rm": 279.1,
+    "unit": "bw",
+    "as_of": "2026-12-07T12:00:00.000Z",
+    "source": "baseline"
+  },
+  {
+    "id": "baseline_rdl",
+    "exercise_id": "rdl",
+    "gym_id": null,
+    "e1rm": 234.3,
+    "unit": "lb",
+    "as_of": "2026-12-07T12:00:00.000Z",
+    "source": "baseline"
+  },
+  {
+    "id": "baseline_single_arm_cable_row",
+    "exercise_id": "single_arm_cable_row",
+    "gym_id": "gym_dec2026",
+    "e1rm": 14.4,
+    "unit": "pin",
+    "as_of": "2026-12-07T12:00:00.000Z",
+    "source": "baseline"
+  },
+  {
+    "id": "baseline_one_arm_lat_pulldown",
+    "exercise_id": "one_arm_lat_pulldown",
+    "gym_id": "gym_dec2026",
+    "e1rm": 16.0,
+    "unit": "pin",
+    "as_of": "2026-12-07T12:00:00.000Z",
+    "source": "baseline"
+  },
+  {
+    "id": "baseline_face_pull",
+    "exercise_id": "face_pull",
+    "gym_id": "gym_dec2026",
+    "e1rm": 13.5,
+    "unit": "pin",
+    "as_of": "2026-12-07T12:00:00.000Z",
+    "source": "baseline"
+  },
+  {
+    "id": "baseline_db_curl",
+    "exercise_id": "db_curl",
+    "gym_id": null,
+    "e1rm": 50.2,
+    "unit": "lb",
+    "as_of": "2026-12-07T12:00:00.000Z",
+    "source": "baseline"
+  },
+  {
+    "id": "baseline_db_shrug",
+    "exercise_id": "db_shrug",
+    "gym_id": null,
+    "e1rm": 92.0,
+    "unit": "lb",
+    "as_of": "2026-12-07T12:00:00.000Z",
+    "source": "baseline"
+  },
+  {
+    "id": "baseline_ez_bar_curl",
+    "exercise_id": "ez_bar_curl",
+    "gym_id": null,
+    "e1rm": 58.7,
+    "unit": "lb",
+    "as_of": "2026-12-07T12:00:00.000Z",
+    "source": "baseline"
+  },
+  {
+    "id": "baseline_back_squat",
+    "exercise_id": "back_squat",
+    "gym_id": null,
+    "e1rm": 292.5,
+    "unit": "lb",
+    "as_of": "2026-12-08T12:00:00.000Z",
+    "source": "baseline"
+  },
+  {
+    "id": "baseline_bulgarian_split_squat",
+    "exercise_id": "bulgarian_split_squat",
+    "gym_id": null,
+    "e1rm": 46.7,
+    "unit": "lb",
+    "as_of": "2026-12-08T12:00:00.000Z",
+    "source": "baseline"
+  },
+  {
+    "id": "baseline_hip_thrust",
+    "exercise_id": "hip_thrust",
+    "gym_id": null,
+    "e1rm": 300.7,
+    "unit": "lb",
+    "as_of": "2026-12-08T12:00:00.000Z",
+    "source": "baseline"
+  },
+  {
+    "id": "baseline_calf_raise",
+    "exercise_id": "calf_raise",
+    "gym_id": null,
+    "e1rm": 362.2,
+    "unit": "lb",
+    "as_of": "2026-12-08T12:00:00.000Z",
+    "source": "baseline"
+  },
+  {
+    "id": "baseline_standing_cable_leg_curl",
+    "exercise_id": "standing_cable_leg_curl",
+    "gym_id": "gym_dec2026",
+    "e1rm": 6.0,
+    "unit": "pin",
+    "as_of": "2026-12-08T12:00:00.000Z",
+    "source": "baseline"
+  },
+  {
+    "id": "baseline_cable_glute_kickback",
+    "exercise_id": "cable_glute_kickback",
+    "gym_id": "gym_dec2026",
+    "e1rm": 7.5,
+    "unit": "pin",
+    "as_of": "2026-12-08T12:00:00.000Z",
+    "source": "baseline"
+  },
+  {
+    "id": "baseline_bench_press",
+    "exercise_id": "bench_press",
+    "gym_id": null,
+    "e1rm": 287.0,
+    "unit": "lb",
+    "as_of": "2026-12-11T12:00:00.000Z",
+    "source": "baseline"
+  },
+  {
+    "id": "baseline_seated_ohp",
+    "exercise_id": "seated_ohp",
+    "gym_id": null,
+    "e1rm": 162.0,
+    "unit": "lb",
+    "as_of": "2026-12-11T12:00:00.000Z",
+    "source": "baseline"
+  },
+  {
+    "id": "baseline_incline_bench",
+    "exercise_id": "incline_bench",
+    "gym_id": null,
+    "e1rm": 215.8,
+    "unit": "lb",
+    "as_of": "2026-12-11T12:00:00.000Z",
+    "source": "baseline"
+  },
+  {
+    "id": "baseline_cable_chest_fly",
+    "exercise_id": "cable_chest_fly",
+    "gym_id": "gym_dec2026",
+    "e1rm": 7.0,
+    "unit": "pin",
+    "as_of": "2026-12-11T12:00:00.000Z",
+    "source": "baseline"
+  },
+  {
+    "id": "baseline_cable_lateral_raise",
+    "exercise_id": "cable_lateral_raise",
+    "gym_id": "gym_dec2026",
+    "e1rm": 4.2,
+    "unit": "pin",
+    "as_of": "2026-12-11T12:00:00.000Z",
+    "source": "baseline"
+  },
+  {
+    "id": "baseline_tricep_pushdown",
+    "exercise_id": "tricep_pushdown",
+    "gym_id": "gym_dec2026",
+    "e1rm": 14.7,
+    "unit": "pin",
+    "as_of": "2026-12-11T12:00:00.000Z",
+    "source": "baseline"
+  },
+  {
+    "id": "baseline_overhead_tricep_ext",
+    "exercise_id": "overhead_tricep_ext",
+    "gym_id": "gym_dec2026",
+    "e1rm": 11.2,
+    "unit": "pin",
+    "as_of": "2026-12-11T12:00:00.000Z",
+    "source": "baseline"
+  },
+  {
+    "id": "baseline_push_up",
+    "exercise_id": "push_up",
+    "gym_id": null,
+    "e1rm": 209.7,
+    "unit": "bw",
+    "as_of": "2026-12-11T12:00:00.000Z",
+    "source": "baseline"
+  },
+  {
+    "id": "baseline_chin_up",
+    "exercise_id": "chin_up",
+    "gym_id": null,
+    "e1rm": 248.7,
+    "unit": "bw",
+    "as_of": "2026-12-11T12:00:00.000Z",
+    "source": "baseline"
+  },
+  {
+    "id": "baseline_straight_arm_pulldown",
+    "exercise_id": "straight_arm_pulldown",
+    "gym_id": "gym_dec2026",
+    "e1rm": 14.0,
+    "unit": "pin",
+    "as_of": "2026-12-07T12:00:00.000Z",
+    "source": "baseline"
+  }
+]
