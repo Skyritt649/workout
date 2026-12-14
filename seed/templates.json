@@ -17,7 +17,7 @@
     "slots": [
       {"role": "Horizontal pull", "exercise_ids": ["barbell_row"], "tier": "main", "sets": {"short": 3, "normal": 3, "long": 4}, "rep_range": [6, 10]},
       {"role": "Vertical pull", "exercise_ids": ["pull_up"], "tier": "main", "sets": {"short": 3, "normal": 3, "long": 4}, "rep_range": [6, 12]},
-      {"role": "Hinge", "exercise_ids": ["rdl"], "tier": "secondary", "sets": {"short": 2, "normal": 3, "long": 3}, "rep_range": [6, 10]},
+      {"role": "Hinge", "exercise_ids": ["rdl", "conventional_deadlift"], "tier": "secondary", "sets": {"short": 2, "normal": 3, "long": 3}, "rep_range": [6, 10]},
       {"role": "Biceps", "exercise_ids": ["db_curl"], "tier": "accessory", "sets": {"short": 2, "normal": 3, "long": 3}, "rep_range": [8, 12]},
       {"role": "Cable row", "exercise_ids": ["single_arm_cable_row"], "tier": "accessory", "sets": {"short": 0, "normal": 2, "long": 3}, "rep_range": [10, 15]},
       {"role": "Rear delts", "exercise_ids": ["face_pull"], "tier": "accessory", "sets": {"short": 0, "normal": 2, "long": 3}, "rep_range": [12, 20]},

@@ -216,12 +216,79 @@
     "source": "baseline"
   },
   {
+    "id": "baseline_conventional_deadlift_strapped",
+    "exercise_id": "conventional_deadlift",
+    "gym_id": null,
+    "e1rm": 367.5,
+    "unit": "lb",
+    "as_of": "2026-12-13T12:00:00.000Z",
+    "source": "baseline",
+    "strapped": true
+  },
+  {
+    "id": "baseline_rdl_strapped",
+    "exercise_id": "rdl",
+    "gym_id": null,
+    "e1rm": 269.9,
+    "unit": "lb",
+    "as_of": "2026-12-13T12:00:00.000Z",
+    "source": "baseline",
+    "strapped": true
+  },
+  {
     "id": "baseline_straight_arm_pulldown",
     "exercise_id": "straight_arm_pulldown",
     "gym_id": "gym_dec2026",
-    "e1rm": 14.0,
+    "e1rm": 17.8,
     "unit": "pin",
-    "as_of": "2026-12-07T12:00:00.000Z",
+    "as_of": "2026-12-13T12:00:00.000Z",
     "source": "baseline"
+  },
+  {
+    "id": "baseline_db_shrug_strapped",
+    "exercise_id": "db_shrug",
+    "gym_id": null,
+    "e1rm": 92.0,
+    "unit": "lb",
+    "as_of": "2026-12-13T12:00:00.000Z",
+    "source": "baseline",
+    "strapped": true
+  },
+  {
+    "id": "cal_barbell_row_20261213",
+    "exercise_id": "barbell_row",
+    "gym_id": null,
+    "e1rm": 198.0,
+    "unit": "lb",
+    "as_of": "2026-12-13T23:00:00.000Z",
+    "source": "calibration"
+  },
+  {
+    "id": "cal_single_arm_cable_row_20261213",
+    "exercise_id": "single_arm_cable_row",
+    "gym_id": "gym_dec2026",
+    "e1rm": 15.1,
+    "unit": "pin",
+    "as_of": "2026-12-13T23:00:00.000Z",
+    "source": "calibration"
+  },
+  {
+    "id": "cal_face_pull_20261213",
+    "exercise_id": "face_pull",
+    "gym_id": "gym_dec2026",
+    "e1rm": 14.2,
+    "unit": "pin",
+    "as_of": "2026-12-13T23:00:00.000Z",
+    "source": "calibration"
+  },
+  {
+    "id": "cal_db_shrug_strapped_20261213",
+    "exercise_id": "db_shrug",
+    "gym_id": null,
+    "e1rm": 92.0,
+    "unit": "lb",
+    "as_of": "2026-12-13T23:00:00.000Z",
+    "source": "calibration",
+    "strapped": true
   }
 ]

@@ -3,17 +3,22 @@ import exercises from '../../../seed/exercises.json';
 import gyms from '../../../seed/gyms.json';
 import templates from '../../../seed/templates.json';
 import baseline from '../../../seed/baseline.json';
-import type { Exercise, Gym, Session, SetLog, StrengthEstimate, Template } from '../types';
+import factors from '../../../seed/calibration_factors.json';
+import type { Exercise, ExternalFactor, Gym, Session, SetLog, StrengthEstimate, Template } from '../types';
 import {
   calibrated, calibrationFactor, epley, prescribe, setE1rm, smoothedUpdate, type PrescribeCtx,
 } from './strength';
 import { buildPlan, slotOptions } from './plan';
-import { computeUpdates } from './updates';
+import { computeUpdates, estKey } from './updates';
 
 const byId = new Map((exercises as Exercise[]).map((e) => [e.id, e]));
 const gym = (gyms as Gym[])[0];
 const ex = (id: string) => byId.get(id)!;
-const base = new Map((baseline as StrengthEstimate[]).map((b) => [b.exercise_id, b]));
+const allEst = baseline as StrengthEstimate[];
+/** Seeded baseline estimates keyed exercise|straps. */
+const baseKeyed = new Map(allEst.filter((b) => b.source === 'baseline').map((b) => [estKey(b.exercise_id, b.strapped), b]));
+/** Unstrapped baselines by exercise id (the original tests use these). */
+const base = new Map(allEst.filter((b) => b.source === 'baseline' && !b.strapped).map((b) => [b.exercise_id, b]));
 const ctx = (over: Partial<PrescribeCtx> = {}): PrescribeCtx => ({
   gym, bodyweight: 182, difficulty: 'normal', calibration: false, ...over,
 });
@@ -25,7 +30,20 @@ describe('seed integrity', () => {
     for (const b of base.values()) expect(byId.has(b.exercise_id), b.exercise_id).toBe(true);
   });
   it('baseline units match the catalog', () => {
-    for (const b of base.values()) expect(b.unit).toBe(ex(b.exercise_id).unit);
+    for (const b of allEst) expect(b.unit).toBe(ex(b.exercise_id).unit);
+  });
+  it('strapped estimates and factors only on strappable lifts, and ids are unique', () => {
+    for (const b of allEst) if (b.strapped) expect(ex(b.exercise_id).strappable, b.exercise_id).toBe(true);
+    for (const f of factors as ExternalFactor[]) {
+      expect(byId.has(f.exercise_id)).toBe(true);
+      if (f.strapped) expect(ex(f.exercise_id).strappable).toBe(true);
+    }
+    expect(new Set(allEst.map((b) => b.id)).size).toBe(allEst.length);
+  });
+  it('Dec 13 data: strapped deadlift 367.5, DBs capped at 60', () => {
+    expect(baseKeyed.get(estKey('conventional_deadlift', true))?.e1rm).toBe(367.5);
+    expect(baseKeyed.get(estKey('conventional_deadlift', false))).toBeUndefined();
+    expect(gym.db_max).toBe(60);
   });
 });
 
@@ -61,6 +79,16 @@ describe('prescribe', () => {
     expect(capped.weight).toBe(gym.cable_pins);
     expect(capped.reps).toBeGreaterThan(16);
   });
+  it('strapped RDL prescribes the Dec 13 working weight (205 × 8)', () => {
+    const e = baseKeyed.get(estKey('rdl', true))!.e1rm;
+    expect(prescribe(ex('rdl'), e, 8, ctx()).weight).toBe(205);
+  });
+  it('DB lifts above the 60 lb rack add reps instead', () => {
+    expect(prescribe(ex('db_shrug'), 92, 12, ctx()).weight).toBe(60); // needs ~63 → 60, no cap note
+    const p = prescribe(ex('db_shrug'), 110, 12, ctx()); // needs ~75 > 60
+    expect(p.weight).toBe(60);
+    expect(p.reps).toBeGreaterThan(12);
+  });
   it('no estimate → weight null with a note', () => {
     const p = prescribe(ex('barbell_glute_bridge'), undefined, 12, ctx());
     expect(p.weight).toBeNull();
@@ -87,7 +115,9 @@ describe('estimates', () => {
 describe('plan', () => {
   const tpl = (d: string) => (templates as Template[]).find((t) => t.day_type === d)!;
   const planCtx = (mode: 'short' | 'normal' | 'long') => ({
-    ...ctx(), mode, byId, e1rmFor: (e: Exercise) => base.get(e.id)?.e1rm,
+    ...ctx(), mode, byId,
+    e1rmFor: (e: Exercise, strapped: boolean) => baseKeyed.get(estKey(e.id, strapped))?.e1rm,
+    strappedFor: (e: Exercise) => !!e.straps_default,
   });
 
   it('hip thrust is swapped out at a gym without a hip-thrust bench', () => {
@@ -102,6 +132,20 @@ describe('plan', () => {
       expect(n('short')).toBeLessThan(n('normal'));
       expect(n('normal')).toBeLessThan(n('long'));
     }
+  });
+  it('straps default on for RDL and use the strapped estimate; deadlift is a hinge swap', () => {
+    const plan = buildPlan(tpl('pull'), planCtx('normal'));
+    const hinge = plan.find((p) => p.slot.role === 'Hinge')!;
+    expect(hinge.exercise.id).toBe('rdl');
+    expect(hinge.strapped).toBe(true);
+    expect(hinge.options.map((o) => o.id)).toContain('conventional_deadlift');
+    const dl = buildPlan(tpl('pull'), { ...planCtx('normal'), overrides: { Hinge: 'conventional_deadlift' } })
+      .find((p) => p.slot.role === 'Hinge')!;
+    expect(dl.strapped).toBe(true);
+    expect(dl.prescription.reps).toBe(5); // deadlift's own 3–6 range, not the RDL slot's 6–10
+    expect(dl.prescription.weight).toBe(300); // 367.5 / (1 + 6.5/30) = 302
+    const row = plan.find((p) => p.slot.role === 'Horizontal pull')!;
+    expect(row.strapped).toBe(false);
   });
   it('swap override picks the chosen option', () => {
     const plan = buildPlan(tpl('pull'), { ...planCtx('normal'), overrides: { 'Vertical pull': 'chin_up' } });
@@ -133,6 +177,22 @@ describe('computeUpdates', () => {
   it('calibration averages with earlier sessions', () => {
     const c = run('2026-12-18', [set(1, 205, 8, 0)], [1.05]);
     expect(c.after).toBeCloseTo(287, 0); // mean(1.05, 0.95) = 1.0
+  });
+  it('strapped sets update the strapped estimate only', () => {
+    const rdl = (n: number, strapped: boolean, rir: number): SetLog => ({
+      ...set(n, 205, 8, rir), exercise_id: 'rdl', ...(strapped ? { strapped: true } : {}),
+    });
+    const changes = computeUpdates({
+      session: session('2026-12-15'), sets: [rdl(1, true, 3), rdl(2, false, 0)], byId, bodyweight: 182,
+      latest: (e, s) => baseKeyed.get(estKey(e.id, s)), baseline: (e, s) => baseKeyed.get(estKey(e.id, s)),
+      priorFactors: () => [], newId: () => 'n',
+    });
+    const strapped = changes.find((c) => c.strapped)!;
+    const bare = changes.find((c) => !c.strapped)!;
+    expect(strapped.estimate.strapped).toBe(true);
+    expect(strapped.after).toBeCloseTo(269.9 * 1.05, 0);
+    expect(bare.estimate.strapped).toBeUndefined();
+    expect(bare.after).toBeCloseTo(234.3 * 0.95, 0);
   });
   it('after calibration: smoothed update from best set', () => {
     const c = run('2027-01-05', [set(1, 225, 8, 1)]); // 225·(1+9/30) = 292.5

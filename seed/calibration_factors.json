@@ -1,0 +1,34 @@
+[
+  {
+    "exercise_id": "barbell_row",
+    "strapped": false,
+    "gym_id": null,
+    "date": "2026-12-13",
+    "factor": 1.0,
+    "note": "on target"
+  },
+  {
+    "exercise_id": "single_arm_cable_row",
+    "strapped": false,
+    "gym_id": "gym_dec2026",
+    "date": "2026-12-13",
+    "factor": 1.05,
+    "note": "rated 'easy', assumed RIR 3-4"
+  },
+  {
+    "exercise_id": "face_pull",
+    "strapped": false,
+    "gym_id": "gym_dec2026",
+    "date": "2026-12-13",
+    "factor": 1.05,
+    "note": "rated 'easy', assumed RIR 3-4"
+  },
+  {
+    "exercise_id": "db_shrug",
+    "strapped": true,
+    "gym_id": null,
+    "date": "2026-12-13",
+    "factor": 1.0,
+    "note": "strapped, on target"
+  }
+]

@@ -27,7 +27,8 @@ export const repsAt = (e1rm: number, load: number, rir: number) =>
 
 export const mid = ([a, b]: [number, number]) => (a + b) / 2;
 
-const floorTo = (x: number, step: number) => Math.floor(x / step) * step;
+/** Floor to a step, with 0.1 lb tolerance for e1RM rounding noise (204.99 → 205, not 200). */
+const floorTo = (x: number, step: number) => Math.floor((x + 0.1) / step) * step;
 
 export interface Prescription {
   /** lb, pin, or added lb for bw lifts; null = no estimate yet. */

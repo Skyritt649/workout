@@ -48,15 +48,17 @@ def summarize(data: dict) -> list[dict]:
     for s in data["sets"]:
         sets_by_session[s["session_id"]].append(s)
 
-    # PRs: a non-baseline estimate that beats every earlier estimate for that lift (and gym, for pins).
+    # PRs: a non-baseline estimate that beats every earlier estimate for that lift
+    # (per gym for pins; strapped and unstrapped are separate lifts).
     prs_by_date: dict[str, list[str]] = defaultdict(list)
     best: dict[tuple, float] = {}
     for est in sorted(data["estimates"], key=lambda e: e["as_of"]):
-        key = (est["exercise_id"], est["gym_id"])
+        strapped = bool(est.get("strapped"))
+        key = (est["exercise_id"], est["gym_id"], strapped)
         prev = best.get(key)
         if prev is not None and est["e1rm"] > prev and est["source"] != "baseline":
             name = exercises.get(est["exercise_id"], {}).get("name", est["exercise_id"])
-            prs_by_date[local_date(est["as_of"])].append(name)
+            prs_by_date[local_date(est["as_of"])].append(name + (" (strapped)" if strapped else ""))
         best[key] = max(prev or 0, est["e1rm"])
 
     by_date: dict[str, list[dict]] = defaultdict(list)

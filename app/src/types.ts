@@ -25,6 +25,10 @@ export interface Exercise {
   focus_tags: string[];
   /** For bw lifts: fraction of bodyweight moved (push-up ≈ 0.64). Default 1. */
   bw_fraction?: number;
+  /** Grip-limited lift: strapped and unstrapped e1RMs are tracked separately. */
+  strappable?: boolean;
+  /** Straps on by default (until a set is logged either way). */
+  straps_default?: boolean;
   notes?: string;
 }
 
@@ -67,6 +71,18 @@ export interface StrengthEstimate {
   unit: Unit;
   as_of: string; // ISO datetime
   source: EstimateSource;
+  /** Strapped variant of a strappable lift; absent = unstrapped. */
+  strapped?: boolean;
+}
+
+/** Calibration rating from a session logged outside the app (seeded), same rule as in-app ratings. */
+export interface ExternalFactor {
+  exercise_id: string;
+  strapped: boolean;
+  gym_id: string | null;
+  date: string; // YYYY-MM-DD
+  factor: number;
+  note?: string;
 }
 
 export interface Session {
@@ -83,6 +99,8 @@ export interface Session {
   notes: string;
   /** Slot role → exercise id, for swaps made during the session. */
   overrides?: Record<string, string>;
+  /** Exercise id → straps on/off, for strappable lifts. */
+  straps?: Record<string, boolean>;
 }
 
 export interface SetLog {
@@ -100,6 +118,7 @@ export interface SetLog {
   rest_sec: number | null;
   notes: string;
   logged_at: string;
+  strapped?: boolean;
 }
 
 export interface Setting {

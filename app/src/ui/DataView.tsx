@@ -3,6 +3,7 @@ import { exportAll, getSetting, importAll } from '../db';
 import { estimatesAt, todayLocal, type Catalog } from '../service';
 import type { ExportFile } from '../types';
 import { useAsync } from './hooks';
+import { estKey } from '../logic/updates';
 
 export function DataView({ cat, onImported }: { cat: Catalog; onImported: () => void }) {
   const [msg, setMsg] = useState('');
@@ -47,7 +48,7 @@ export function DataView({ cat, onImported }: { cat: Catalog; onImported: () => 
   };
 
   const rows = data ? [...cat.byId.values()]
-    .map((ex) => ({ ex, est: data.est.get(ex.id) }))
+    .flatMap((ex) => (ex.strappable ? [false, true] : [false]).map((strapped) => ({ ex, strapped, est: data.est.get(estKey(ex.id, strapped)) })))
     .sort((a, b) => a.ex.day_types[0].localeCompare(b.ex.day_types[0]) || a.ex.name.localeCompare(b.ex.name)) : [];
 
   return (
@@ -61,9 +62,9 @@ export function DataView({ cat, onImported }: { cat: Catalog; onImported: () => 
       <table>
         <thead><tr><th>Lift</th><th>e1RM</th><th>Source</th></tr></thead>
         <tbody>
-          {rows.map(({ ex, est }) => (
-            <tr key={ex.id}>
-              <td>{ex.name} <span class="muted small">{ex.day_types.join('/')}</span></td>
+          {rows.map(({ ex, strapped, est }) => (
+            <tr key={estKey(ex.id, strapped)}>
+              <td>{ex.name}{ex.strappable && <span class="tag">{strapped ? 'strapped' : 'no straps'}</span>} <span class="muted small">{ex.day_types.join('/')}</span></td>
               <td>{est ? `${est.e1rm} ${ex.unit === 'pin' ? 'pin' : 'lb'}` : '—'}</td>
               <td class="muted small">{est ? `${est.source} ${est.as_of.slice(0, 10)}` : ''}</td>
             </tr>

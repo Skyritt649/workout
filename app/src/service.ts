@@ -1,10 +1,10 @@
 import { db, getSetting } from './db';
 import type {
-  DayType, Difficulty, Exercise, Gym, Mode, Session, SetLog, StrengthEstimate, Template,
+  DayType, Difficulty, Exercise, ExternalFactor, Gym, Mode, Session, SetLog, StrengthEstimate, Template,
 } from './types';
 import { calibrationFactor, CALIBRATION_END, isCalibrationDate, RIR_TARGETS } from './logic/strength';
 import { buildPlan, type PlannedItem } from './logic/plan';
-import { computeUpdates, finalWorkingSets, type EstimateChange } from './logic/updates';
+import { computeUpdates, estKey, finalWorkingSets, type EstimateChange } from './logic/updates';
 
 export const uid = () => crypto.randomUUID();
 
@@ -34,15 +34,16 @@ export async function loadCatalog(): Promise<Catalog> {
 const appliesAt = (est: StrengthEstimate, ex: Exercise, gymId: string) =>
   ex.unit === 'pin' ? est.gym_id === gymId : est.gym_id === null;
 
-/** Latest estimate per exercise id for a gym, optionally filtered by source. */
+/** Latest estimate per exercise + straps (see estKey) for a gym, optionally filtered by source. */
 export async function estimatesAt(gymId: string, byId: Map<string, Exercise>, source?: StrengthEstimate['source']) {
   const all = await db.estimates.toArray();
   const out = new Map<string, StrengthEstimate>();
   for (const est of all) {
     const ex = byId.get(est.exercise_id);
     if (!ex || !appliesAt(est, ex, gymId) || (source && est.source !== source)) continue;
-    const cur = out.get(est.exercise_id);
-    if (!cur || est.as_of > cur.as_of) out.set(est.exercise_id, est);
+    const k = estKey(est.exercise_id, est.strapped);
+    const cur = out.get(k);
+    if (!cur || est.as_of > cur.as_of) out.set(k, est);
   }
   return out;
 }
@@ -52,6 +53,7 @@ export async function planFor(session: Session, cat: Catalog): Promise<PlannedIt
   const tpl = cat.templates.get(session.day_type);
   if (!gym || !tpl) return [];
   const latest = await estimatesAt(gym.id, cat.byId);
+  const lastStraps = await getSetting<Record<string, boolean>>('straps_last', {});
   return buildPlan(tpl, {
     gym,
     bodyweight: session.bodyweight ?? (await getSetting('bodyweight', 182)),
@@ -59,7 +61,10 @@ export async function planFor(session: Session, cat: Catalog): Promise<PlannedIt
     calibration: isCalibrationDate(session.date),
     mode: session.mode,
     byId: cat.byId,
-    e1rmFor: (ex) => latest.get(ex.id)?.e1rm,
+    // No strapped estimate yet → the unstrapped one is a safe floor (straps only help).
+    e1rmFor: (ex, strapped) =>
+      latest.get(estKey(ex.id, strapped))?.e1rm ?? (strapped ? latest.get(estKey(ex.id, false))?.e1rm : undefined),
+    strappedFor: (ex) => session.straps?.[ex.id] ?? lastStraps[ex.id] ?? !!ex.straps_default,
     overrides: session.overrides,
   });
 }
@@ -80,6 +85,7 @@ export async function startSession(p: {
     bodyweight: p.bodyweight,
     notes: '',
     overrides: {},
+    straps: {},
   };
   await db.sessions.put(session);
   await db.settings.put({ key: 'active_session', value: session.id });
@@ -90,7 +96,7 @@ export const sessionSets = (sessionId: string) =>
   db.sets.where('session_id').equals(sessionId).sortBy('logged_at');
 
 export async function logSet(session: Session, ex: Exercise, v: {
-  weight: number; reps: number; rir: number | null; is_warmup: boolean; notes: string;
+  weight: number; reps: number; rir: number | null; is_warmup: boolean; notes: string; strapped: boolean;
 }): Promise<SetLog> {
   const now = new Date();
   const existing = await sessionSets(session.id);
@@ -108,6 +114,7 @@ export async function logSet(session: Session, ex: Exercise, v: {
     rest_sec: null,
     notes: v.notes,
     logged_at: now.toISOString(),
+    ...(ex.strappable && v.strapped ? { strapped: true } : {}),
   };
   await db.transaction('rw', db.sets, async () => {
     if (prev && prev.rest_sec === null) {
@@ -115,6 +122,10 @@ export async function logSet(session: Session, ex: Exercise, v: {
     }
     await db.sets.put(set);
   });
+  if (ex.strappable) {
+    const last = await getSetting<Record<string, boolean>>('straps_last', {});
+    await db.settings.put({ key: 'straps_last', value: { ...last, [ex.id]: v.strapped } });
+  }
   return set;
 }
 
@@ -131,12 +142,19 @@ export async function finishSession(session: Session, cat: Catalog): Promise<Est
   const priorSessions = (await db.sessions.where('date').below(CALIBRATION_END).toArray())
     .filter((s) => s.id !== session.id && s.ended_at);
   const factors = new Map<string, number[]>();
+  const addFactor = (k: string, f: number) => factors.set(k, [...(factors.get(k) ?? []), f]);
   for (const s of priorSessions) {
-    for (const [exId, final] of finalWorkingSets(await sessionSets(s.id))) {
-      const ex = cat.byId.get(exId);
+    for (const [k, final] of finalWorkingSets(await sessionSets(s.id))) {
+      const ex = cat.byId.get(final.exercise_id);
       if (!ex || final.rir === null || (ex.unit === 'pin' && s.gym_id !== session.gym_id)) continue;
-      factors.set(exId, [...(factors.get(exId) ?? []), calibrationFactor(final.rir)]);
+      addFactor(k, calibrationFactor(final.rir));
     }
+  }
+  // Ratings from sessions logged outside the app (seeded from lift-baseline.md).
+  for (const f of await getSetting<ExternalFactor[]>('external_factors', [])) {
+    const ex = cat.byId.get(f.exercise_id);
+    if (!ex || f.date >= CALIBRATION_END || (ex.unit === 'pin' && f.gym_id !== session.gym_id)) continue;
+    addFactor(estKey(f.exercise_id, f.strapped), f.factor);
   }
 
   const changes = computeUpdates({
@@ -144,9 +162,9 @@ export async function finishSession(session: Session, cat: Catalog): Promise<Est
     sets,
     byId: cat.byId,
     bodyweight: session.bodyweight ?? (await getSetting('bodyweight', 182)),
-    latest: (ex) => latest.get(ex.id),
-    baseline: (ex) => baselines.get(ex.id),
-    priorFactors: (ex) => factors.get(ex.id) ?? [],
+    latest: (ex, strapped) => latest.get(estKey(ex.id, strapped)),
+    baseline: (ex, strapped) => baselines.get(estKey(ex.id, strapped)),
+    priorFactors: (ex, strapped) => factors.get(estKey(ex.id, strapped)) ?? [],
     newId: uid,
   });
 
@@ -164,4 +182,10 @@ export async function discardSession(session: Session) {
     await db.sessions.delete(session.id);
     await db.settings.delete('active_session');
   });
+}
+
+export async function setStraps(session: Session, exerciseId: string, on: boolean): Promise<Session> {
+  const next = { ...session, straps: { ...session.straps, [exerciseId]: on } };
+  await db.sessions.put(next);
+  return next;
 }

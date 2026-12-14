@@ -24,20 +24,25 @@ export interface PlannedItem {
   exercise: Exercise;
   options: Exercise[];
   sets: number;
+  /** Straps on (always false for non-strappable lifts). */
+  strapped: boolean;
   prescription: Prescription;
 }
 
 export interface PlanCtx extends PrescribeCtx {
   mode: Mode;
   byId: Map<string, Exercise>;
-  /** Current e1RM for an exercise at this gym (undefined = none). */
-  e1rmFor: (ex: Exercise) => number | undefined;
+  /** Current e1RM for an exercise at this gym, strapped or not (undefined = none). */
+  e1rmFor: (ex: Exercise, strapped: boolean) => number | undefined;
+  /** Whether straps are on for a strappable lift. */
+  strappedFor: (ex: Exercise) => boolean;
   /** Slot role → chosen exercise id (user swaps). */
   overrides?: Record<string, string>;
 }
 
+/** The slot's rep range applies to its first-choice lift; alternatives use their own. */
 export function targetReps(slot: Slot, ex: Exercise) {
-  const range = slot.exercise_ids.includes(ex.id) ? slot.rep_range : ex.rep_range;
+  const range = slot.exercise_ids[0] === ex.id ? slot.rep_range : ex.rep_range;
   return Math.round(mid(range));
 }
 
@@ -51,7 +56,11 @@ export function buildPlan(template: Template, ctx: PlanCtx): PlannedItem[] {
     const overrideId = ctx.overrides?.[slot.role];
     const exercise = options.find((o) => o.id === overrideId) ?? options[0];
     const reps = targetReps(slot, exercise);
-    items.push({ slot, exercise, options, sets, prescription: prescribe(exercise, ctx.e1rmFor(exercise), reps, ctx) });
+    const strapped = !!exercise.strappable && ctx.strappedFor(exercise);
+    items.push({
+      slot, exercise, options, sets, strapped,
+      prescription: prescribe(exercise, ctx.e1rmFor(exercise, strapped), reps, ctx),
+    });
   }
   return items;
 }

@@ -11,8 +11,8 @@ export function Summary({ changes, onDone }: { changes: EstimateChange[]; onDone
             {changes.map((c) => {
               const d = c.before === undefined ? null : c.after - c.before;
               return (
-                <tr key={c.exercise.id}>
-                  <td>{c.exercise.name}</td>
+                <tr key={c.estimate.id}>
+                  <td>{c.exercise.name}{c.strapped && <span class="tag">strapped</span>}</td>
                   <td>{c.after} {c.exercise.unit === 'pin' ? 'pin' : 'lb'}</td>
                   <td class={d === null ? '' : d > 0 ? 'up' : d < 0 ? 'down' : ''}>
                     {d === null ? 'new' : `${d > 0 ? '+' : ''}${Math.round(d * 10) / 10}`}

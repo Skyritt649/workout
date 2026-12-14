@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { db } from '../db';
 import {
-  deleteSet, discardSession, finishSession, logSet, planFor, sessionSets, type Catalog,
+  deleteSet, discardSession, finishSession, logSet, planFor, sessionSets, setStraps, type Catalog,
 } from '../service';
 import type { Session, SetLog } from '../types';
 import type { PlannedItem } from '../logic/plan';
@@ -60,7 +60,8 @@ export function SessionView({ cat, session, onChange, onFinish, onDiscard }: {
           current={i === currentIdx}
           sets={sets.filter((s) => s.exercise_id === item.exercise.id)}
           onSwap={(id) => swap(item.slot.role, id)}
-          onLog={async (v) => { await logSet(session, item.exercise, v); refresh(); }}
+          onStraps={async (on) => onChange(await setStraps(session, item.exercise.id, on))}
+          onLog={async (v) => { await logSet(session, item.exercise, { ...v, strapped: item.strapped }); refresh(); }}
           onDelete={async (id) => { await deleteSet(id); refresh(); }}
         />
       ))}
@@ -76,11 +77,12 @@ export function SessionView({ cat, session, onChange, onFinish, onDiscard }: {
   );
 }
 
-function ExerciseCard({ item, current, sets, onSwap, onLog, onDelete }: {
+function ExerciseCard({ item, current, sets, onSwap, onStraps, onLog, onDelete }: {
   item: PlannedItem;
   current: boolean;
   sets: SetLog[];
   onSwap: (id: string) => void;
+  onStraps: (on: boolean) => void;
   onLog: (v: { weight: number; reps: number; rir: number | null; is_warmup: boolean; notes: string }) => Promise<void>;
   onDelete: (id: string) => void;
 }) {
@@ -108,7 +110,7 @@ function ExerciseCard({ item, current, sets, onSwap, onLog, onDelete }: {
     <div class={`card ex ${done ? 'done' : ''} ${current ? 'current' : ''}`}>
       <div class="ex-head" onClick={() => setOpen(!open)}>
         <div>
-          <div class="ex-name">{ex.name}</div>
+          <div class="ex-name">{ex.name}{item.strapped && <span class="tag">strapped</span>}</div>
           <div class="muted small">{item.slot.role}{ex.focus_tags.length ? ` · ${ex.focus_tags.join(', ')}` : ''}</div>
         </div>
         <div class="rx">
@@ -124,6 +126,7 @@ function ExerciseCard({ item, current, sets, onSwap, onLog, onDelete }: {
             <li key={s.id} class={s.is_warmup ? 'warmup' : ''}>
               {s.is_warmup ? 'W' : s.set_no}. {fmtLoad(s.weight, s.unit, ex)} × {s.reps}
               {s.rir !== null && ` @ ${s.rir} RIR`}
+              {s.strapped && <span class="tag">S</span>}
               {s.rest_sec !== null && <span class="muted"> · {fmtClock(s.rest_sec)} rest</span>}
               {s.notes && <span class="muted"> · {s.notes}</span>}
               <button class="x" onClick={() => confirm('Delete set?') && onDelete(s.id)}>×</button>
@@ -134,10 +137,19 @@ function ExerciseCard({ item, current, sets, onSwap, onLog, onDelete }: {
 
       {(open || current) && (
         <div class="entry">
-          {item.options.length > 1 && (
-            <select value={ex.id} onChange={(e) => onSwap((e.target as HTMLSelectElement).value)}>
-              {item.options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-            </select>
+          {(item.options.length > 1 || ex.strappable) && (
+            <div class="swaprow">
+              {item.options.length > 1 && (
+                <select value={ex.id} onChange={(e) => onSwap((e.target as HTMLSelectElement).value)}>
+                  {item.options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                </select>
+              )}
+              {ex.strappable && (
+                <button class={`chip ${item.strapped ? 'on' : ''}`} onClick={() => onStraps(!item.strapped)}>
+                  Straps {item.strapped ? 'on' : 'off'}
+                </button>
+              )}
+            </div>
           )}
           <div class="row2">
             <Stepper label={ex.unit === 'pin' ? 'Pin' : ex.unit === 'bw' ? '+lb' : 'lb'} value={w} step={step} onChange={setWeight} />

@@ -3,11 +3,21 @@
     "id": "gym_dec2026",
     "name": "Current gym (to Dec 21, 2026)",
     "active": true,
-    "equipment": ["barbell", "squat_rack", "flat_bench", "adj_bench", "cable", "cable_row", "pullup_bar", "dumbbells", "ez_bar"],
-    "db_max": 100,
+    "equipment": [
+      "barbell",
+      "squat_rack",
+      "flat_bench",
+      "adj_bench",
+      "cable",
+      "cable_row",
+      "pullup_bar",
+      "dumbbells",
+      "ez_bar"
+    ],
+    "db_max": 60,
     "db_step": 5,
     "plate_step": 5,
     "cable_pins": 20,
-    "notes": "No safeties, no hip-thrust bench, no dip belt. db_max and cable_pins are guesses: verify."
+    "notes": "No safeties, no hip-thrust bench, no dip belt. Dumbbells max 60 lb (confirmed Dec 13). cable_pins is a guess: verify."
   }
 ]

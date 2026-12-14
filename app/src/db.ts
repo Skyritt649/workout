@@ -6,9 +6,14 @@ import exercisesSeed from '../../seed/exercises.json';
 import gymsSeed from '../../seed/gyms.json';
 import templatesSeed from '../../seed/templates.json';
 import baselineSeed from '../../seed/baseline.json';
+import factorsSeed from '../../seed/calibration_factors.json';
 
-/** Bump when seed/*.json changes; catalog, gyms and templates get re-seeded (logs are untouched). */
-export const SEED_VERSION = 1;
+/**
+ * Bump when seed/*.json changes. Catalog, gyms, templates, seeded estimates and off-app calibration
+ * factors are re-applied; logged sessions, sets and in-app estimates are untouched (stable ids, and the
+ * newest estimate by as_of wins).
+ */
+export const SEED_VERSION = 2;
 
 export class WorkoutDB extends Dexie {
   exercises!: Table<Exercise, string>;
@@ -51,9 +56,9 @@ export async function ensureSeeded(d: WorkoutDB = db) {
     await d.exercises.bulkPut(exercisesSeed as Exercise[]);
     await d.gyms.bulkPut(gymsSeed as Gym[]);
     await d.templates.bulkPut(templatesSeed as Template[]);
-    // Baseline estimates only on first install (ids are stable, so this is idempotent anyway).
+    await d.estimates.bulkPut(baselineSeed as StrengthEstimate[]);
+    await d.settings.put({ key: 'external_factors', value: factorsSeed });
     if (current === undefined) {
-      await d.estimates.bulkPut(baselineSeed as StrengthEstimate[]);
       await d.settings.put({ key: 'bodyweight', value: 182 });
       const active = (gymsSeed as Gym[]).find((g) => g.active);
       if (active) await d.settings.put({ key: 'gym_id', value: active.id });
